@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Champions Mobile - Registros</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');
+
+        :root {
+            --primary: #001b54; 
+            --secondary: #003a9e; 
+            --accent: #00f0ff; 
+            --dark: #020617;
+            --text-main: #1e293b;
+            --white-glass: rgba(255, 255, 255, 0.95);
+            --silver: #e2e8f0;
+            --gray-registered: #64748b;
+        }
+        
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle at top, var(--secondary) 0%, var(--dark) 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 90px;
+            min-height: 100vh;
+        }
+        
+        header {
+            background: linear-gradient(135deg, rgba(2,6,23,0.9) 0%, rgba(0,27,84,0.9) 100%);
+            backdrop-filter: blur(10px);
+            color: white;
+            text-align: center;
+            padding: 20px 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            border-bottom: 3px solid var(--accent);
+        }
+        
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 4px 10px rgba(0, 240, 255, 0.4);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+
+        /* Tarjeta de Formulario */
+        .card-form {
+            background: var(--white-glass);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 20px;
+            border-top: 6px solid var(--secondary);
+            backdrop-filter: blur(10px);
+        }
+
+        .card-form h2 {
+            margin-top: 0;
+            text-align: center;
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: 900;
+            border-bottom: 2px solid var(--silver);
+            padding-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 900;
+            margin-bottom: 6px;
+            color: #475569;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group select, 
+        .form-group input, 
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--dark);
+            background-color: #f8fafc;
+        }
+
+        .form-group select:focus, 
+        .form-group input:focus, 
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background-color: white;
+        }
+
+        /* Fila de enfrentamiento */
+        .match-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .match-column {
+            flex: 1;
+        }
+
+        .match-vs {
+            font-weight: 900;
+            color: var(--primary);
+            font-size: 18px;
+            text-align: center;
+            padding-top: 15px;
+        }
+
+        /* Botón Agregar */
+        .btn-agregar {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent) 0%, #00b4d8 100%);
+            color: var(--primary);
+            border: none;
+            padding: 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 900;
+            text-transform: uppercase;
+            box-shadow: 0 6px 15px rgba(0, 240, 255, 0.3);
+            transition: all 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .btn-agregar:active {
+            transform: scale(0.98);
+            box-shadow: 0 3px 10px rgba(0, 240, 255, 0.4);
+        }
+
+        /* Botón Flotante (FAB) */
+        .fab-container {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1000;
+        }
+
+        .fab-btn {
+            background: linear-gradient(135deg, var(--accent) 0%, #00b4d8 100%);
+            color: var(--dark);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+            border: none;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .fab-badge {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            background-color: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 11px;
+            font-weight: 900;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid white;
+        }
+
+        /* Contenedor de Resultados Lateral Deslizable */
+        .results-panel {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top, var(--primary) 0%, var(--dark) 100%);
+            z-index: 1001;
+            transition: right 0.3s ease-in-out;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .results-panel.open {
+            right: 0;
+        }
+
+        .results-header {
+            padding: 20px;
+            background: rgba(2, 6, 23, 0.9);
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .results-header h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 24px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .results-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        /* Tarjeta de cada Partido Guardado */
+        .match-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border-left: 6px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        /* Estilo para los partidos marcados como subidos/registrados en laptop */
+        .match-card.registered {
+            background: #cbd5e1;
+            border-left-color: var(--gray-registered);
+            color: #475569;
+        }
+
+        .match-card.registered .card-tag,
+        .match-card.registered .btn-status {
+            background: #94a3b8;
+            color: white;
+        }
+
+        .card-top-info {
+            display: flex;
+            justify-content: flex-start;
+            gap: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .card-tag {
+            background: var(--primary);
+            color: white;
+            padding: 3px 8px;
+            font-size: 10px;
+            font-weight: 900;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .card-teams {
+            font-size: 16px;
+            font-weight: 900;
+            text-align: center;
+            margin: 10px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .card-result {
+            color: var(--secondary);
+            font-size: 18px;
+        }
+        
+        .match-card.registered .card-result {
+            color: #334155;
+        }
+
+        .card-details {
+            font-size: 12px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+
+        .card-details p {
+            margin: 4px 0;
+        }
+
+        .card-details strong {
+            color: var(--primary);
+        }
+        
+        .match-card.registered .card-details strong {
+            color: #334155;
+        }
+
+        .card-actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-status {
+            flex: 1;
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-delete {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🏆 Champions Mobile</h1>
+    </header>
+
+    <div class="container">
+        <div class="card-form">
+            <h2>Registrar Partido</h2>
+            
+            <div class="form-group">
+                <label>Fase / Grupo</label>
+                <select id="input-grupo">
+                    <option value="Grupo A">Grupo A</option>
+                    <option value="Grupo B">Grupo B</option>
+                    <option value="Grupo C">Grupo C</option>
+                    <option value="Grupo D">Grupo D</option>
+                    <option value="Playoff">Playoffs</option>
+                    <option value="Octavos">Octavos de Final</option>
+                    <option value="Cuartos">Cuartos de Final</option>
+                    <option value="Semifinal">Semifinal</option>
+                    <option value="Final">Gran Final</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Ronda Especial (R1 / R2)</label>
+                <select id="input-r1r2">
+                    <option value="">Ninguno</option>
+                    <option value="R1">R1</option>
+                    <option value="R2">R2</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Jornada / Instancia</label>
+                <select id="input-jornada">
+                    <option value="Jornada 1">Jornada 1</option>
+                    <option value="Jornada 2">Jornada 2</option>
+                    <option value="Jornada 3">Jornada 3</option>
+                    <option value="Jornada 4">Jornada 4</option>
+                    <option value="Jornada 5">Jornada 5</option>
+                    <option value="Jornada 6">Jornada 6</option>
+                    <option value="Jornada 7">Jornada 7</option>
+                    <option value="Partido Único">Partido Único</option>
+                    <option value="Ida">Ida</option>
+                    <option value="Vuelta">Vuelta</option>
+                </select>
+            </div>
+
+            <div class="match-row">
+                <div class="match-column">
+                    <label style="display:block; font-weight:900; margin-bottom:6px; color:#475569; text-transform:uppercase; font-size:11px;">Local</label>
+                    <input type="text" id="input-local" placeholder="Equipo Local">
+                </div>
+                <div class="match-vs">VS</div>
+                <div class="match-column">
+                    <label style="display:block; font-weight:900; margin-bottom:6px; color:#475569; text-transform:uppercase; font-size:11px;">Visitante</label>
+                    <input type="text" id="input-visitante" placeholder="Equipo Vis.">
+                </div>
+            </div>
+
+            <div class="match-row">
+                <div class="match-column">
+                    <label style="display:block; font-weight:900; margin-bottom:6px; color:#475569; text-transform:uppercase; font-size:11px;">Goles Loc.</label>
+                    <input type="number" id="goles-local" min="0" placeholder="0">
+                </div>
+                <div class="match-vs">-</div>
+                <div class="match-column">
+                    <label style="display:block; font-weight:900; margin-bottom:6px; color:#475569; text-transform:uppercase; font-size:11px;">Goles Vis.</label>
+                    <input type="number" id="goles-visitante" min="0" placeholder="0">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>¿Quién hizo los goles y cuántos?</label>
+                <textarea id="input-goleadores" rows="3" placeholder="Ej: Cristiano (2), Messi (1)"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Jugador MVP del Partido</label>
+                <input type="text" id="input-mvp" placeholder="Nombre del jugador MVP">
+            </div>
+
+            <button class="btn-agregar" onclick="agregarPartido()">⚽ Guardar Partido</button>
+        </div>
+    </div>
+
+    <div class="fab-container">
+        <button class="fab-btn" onclick="toggleResultados()">
+            📋
+            <div class="fab-badge" id="badge-contador">0</div>
+        </button>
+    </div>
+
+    <div class="results-panel" id="panel-resultados">
+        <div class="results-header">
+            <h2>Partidos Guardados</h2>
+            <button class="btn-close" onclick="toggleResultados()">✕</button>
+        </div>
+        <div class="results-body" id="lista-partidos">
+            </div>
+    </div>
+
+    <script>
+        let partidos = [];
+
+        // Cargar los partidos al arrancar la app móvil
+        window.onload = function() {
+            const partidosGuardados = localStorage.getItem('championsMobilePartidos');
+            if (partidosGuardados) {
+                partidos = JSON.parse(partidosGuardados);
+            }
+            actualizarUI();
+        };
+
+        function toggleResultados() {
+            const panel = document.getElementById('panel-resultados');
+            panel.classList.toggle('open');
+        }
+
+        function agregarPartido() {
+            const grupo = document.getElementById('input-grupo').value;
+            const r1r2 = document.getElementById('input-r1r2').value;
+            const jornada = document.getElementById('input-jornada').value;
+            const local = document.getElementById('input-local').value.trim();
+            const visitante = document.getElementById('input-visitante').value.trim();
+            const golesLoc = document.getElementById('goles-local').value;
+            const golesVis = document.getElementById('goles-visitante').value;
+            const goleadores = document.getElementById('input-goleadores').value.trim();
+            const mvp = document.getElementById('input-mvp').value.trim();
+
+            if (!local || !visitante || golesLoc === "" || golesVis === "") {
+                alert("Por favor rellena el enfrentamiento y sus goles.");
+                return;
+            }
+
+            const nuevoPartido = {
+                id: Date.now(),
+                grupo: grupo,
+                r1r2: r1r2, // Guardamos la opción independiente
+                jornada: jornada,
+                local: local,
+                visitante: visitante,
+                golesLoc: parseInt(golesLoc),
+                golesVis: parseInt(golesVis),
+                goleadores: goleadores || 'Ninguno anotado',
+                mvp: mvp || 'Por definir',
+                registradoLaptop: false
+            };
+
+            partidos.unshift(nuevoPartido); // Agregar al principio de la lista
+            guardarEnStorage();
+            actualizarUI();
+            limpiarFormulario();
+            
+            alert("¡Partido guardado con éxito! Se ha añadido al menú del logo flotante.");
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('input-local').value = "";
+            document.getElementById('input-visitante').value = "";
+            document.getElementById('goles-local').value = "";
+            document.getElementById('goles-visitante').value = "";
+            document.getElementById('input-goleadores').value = "";
+            document.getElementById('input-mvp').value = "";
+            document.getElementById('input-r1r2').value = ""; // Limpiar opción R1/R2
+        }
+
+        function guardarEnStorage() {
+            localStorage.setItem('championsMobilePartidos', JSON.stringify(partidos));
+        }
+
+        function cambiarEstadoRegistro(id) {
+            partidos = partidos.map(partido => {
+                if (partido.id === id) {
+                    partido.registradoLaptop = !partido.registradoLaptop;
+                }
+                return partido;
+            });
+            guardarEnStorage();
+            actualizarUI();
+        }
+
+        function eliminarPartido(id) {
+            if (confirm("¿Seguro que deseas eliminar este registro de partido?")) {
+                partidos = partidos.filter(partido => partido.id !== id);
+                guardarEnStorage();
+                actualizarUI();
+            }
+        }
+
+        function actualizarUI() {
+            // Actualizar badge del botón flotante con el número de elementos guardados
+            document.getElementById('badge-contador').innerText = partidos.length;
+
+            // Renderizar la lista dentro del panel del logo flotante
+            const contenedor = document.getElementById('lista-partidos');
+            if (partidos.length === 0) {
+                contenedor.innerHTML = '<p style="color: white; text-align: center; font-style: italic; margin-top:30px;">No hay partidos guardados todavía.</p>';
+                return;
+            }
+
+            let html = "";
+            partidos.forEach(p => {
+                const claseRegistrado = p.registradoLaptop ? 'registered' : '';
+                const textoBoton = p.registradoLaptop ? '✓ Registrado' : 'Marcar Registrado';
+
+                // Generar etiqueta extra si R1 o R2 fue seleccionada
+                let etiquetaRSpecial = "";
+                if (p.r1r2) {
+                    etiquetaRSpecial = `<span class="card-tag" style="background: linear-gradient(135deg, var(--accent) 0%, #00b4d8 100%); color: var(--primary);">${p.r1r2}</span>`;
+                }
+
+                html += `
+                    <div class="match-card ${claseRegistrado}">
+                        <div class="card-top-info">
+                            <span class="card-tag">${p.grupo}</span>
+                            <span class="card-tag" style="background:#475569;">${p.jornada}</span>
+                            ${etiquetaRSpecial}
+                        </div>
+                        <div class="card-teams">
+                            ${p.local} <span class="card-result"><b>${p.golesLoc}</b></span> VS <span class="card-result"><b>${p.golesVis}</b></span> ${p.visitante}
+                        </div>
+                        <div class="card-details">
+                            <p><strong>Anotadores:</strong> ${p.goleadores}</p>
+                            <p><strong>⭐ MVP del partido:</strong> ${p.mvp}</p>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn-status" onclick="cambiarEstadoRegistro(${p.id})">${textoBoton}</button>
+                            <button class="btn-delete" onclick="eliminarPartido(${p.id})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            contenedor.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
